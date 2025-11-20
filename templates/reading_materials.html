@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Reading Materials - Capsni Radel{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white text-center mb-5">
+    <h1 class="display-4 fw-bold"><i class="fas fa-book me-3"></i>Reading Materials</h1>
+    <p class="lead">Browse and access available reading materials</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">Available Materials</h3>
+            {% if user.role == 'teacher' or user.role == 'admin' %}
+            <a href="{% url 'upload_material' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Upload New Material
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for material in materials %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">{{ material.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text text-muted">
+                    <i class="fas fa-language me-2"></i>Language: {{ material.language|title }}
+                </p>
+                <p class="card-text">
+                    <small class="text-muted">
+                        Uploaded by: {{ material.uploaded_by.username }}<br>
+                        Date: {{ material.created_at|date:"M d, Y" }}
+                    </small>
+                </p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary btn-sm" onclick="previewMaterial({{ material.id }}, '{{ material.title|escapejs }}')">
+                        <i class="fas fa-eye me-2"></i>Preview
+                    </button>
+                    <a href="{% url 'tts_playback' material.id %}" class="btn btn-success btn-sm" target="_blank">
+                        <i class="fas fa-volume-up me-2"></i>Listen (TTS)
+                    </a>
+                    {% if user.role == 'student' %}
+                    <a href="{% url 'record_attempt' material.id %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-microphone me-2"></i>Record Reading
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card text-center">
+            <div class="card-body py-5">
+                <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Reading Materials Available</h4>
+                <p class="text-muted">Check back later or contact your teacher to upload materials.</p>
+                {% if user.role == 'teacher' or user.role == 'admin' %}
+                <a href="{% url 'upload_material' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Upload First Material
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Material Preview Modal -->
+<div class="modal fade" id="materialPreviewModal" tabindex="-1" aria-labelledby="materialPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="materialPreviewModalLabel">Material Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="material-content"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewMaterial(materialId, title) {
+    // For now, show a placeholder. In a real implementation, you'd fetch the material content
+    document.getElementById('materialPreviewModalLabel').textContent = title;
+    document.getElementById('material-content').innerHTML = `
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Preview functionality for material ID: ${materialId}
+            <br><small class="text-muted">Full content preview would be implemented here</small>
+        </div>
+    `;
+    new bootstrap.Modal(document.getElementById('materialPreviewModal')).show();
+}
+</script>
+{% endblock %}

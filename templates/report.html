@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Reading Assessment Reports - Capsni Radel{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar me-2"></i>Reading Assessment Reports</h2>
+                <button class="btn btn-primary" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i>Overall Performance Summary</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="performanceChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-trophy me-2"></i>Key Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <h3 class="text-primary">{{ attempts|length }}</h3>
+                                <small class="text-muted">Total Attempts</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <h3 class="text-success">{{ metrics|length }}</h3>
+                                <small class="text-muted">Analyzed Readings</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i>Detailed Reading Attempts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Material</th>
+                                    <th>Accuracy</th>
+                                    <th>Reading Rate</th>
+                                    <th>Level</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for metric in metrics %}
+                                <tr>
+                                    <td>{{ metric.attempt.student.username }}</td>
+                                    <td>{{ metric.attempt.material.title }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if metric.accuracy_score > 0.8 %}success{% elif metric.accuracy_score > 0.5 %}warning{% else %}danger{% endif %}">
+                                            {{ metric.accuracy_score|floatformat:1 }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ metric.reading_rate }} WPM</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ metric.reading_level }}</span>
+                                    </td>
+                                    <td>{{ metric.created_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        <i class="fas fa-info-circle me-2"></i>No reading attempts analyzed yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Beginner', 'Intermediate', 'Advanced'],
+            datasets: [{
+                label: 'Reading Attempts by Level',
+                data: [
+                    {% for metric in metrics %}
+                        {% if metric.reading_level == 'Beginner' %}1{% else %}0{% endif %}+
+                    {% endfor %}0,
+                    {% for metric in metrics %}
+                        {% if metric.reading_level == 'Intermediate' %}1{% else %}0{% endif %}+
+                    {% endfor %}0,
+                    {% for metric in metrics %}
+                        {% if metric.reading_level == 'Advanced' %}1{% else %}0{% endif %}+
+                    {% endfor %}0
+                ],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(75, 192, 192, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(75, 192, 192, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Reading Performance Distribution'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}Learning Dashboard - Text-to-Speech{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white text-center mb-5">
+    <h1 class="display-4 fw-bold"><i class="fas fa-child me-3"></i>Learning Dashboard</h1>
+    <p class="lead">Explore, learn, and have fun with interactive educational content</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-book-open fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">My Courses</h5>
+                <p class="card-text">Access your enrolled courses and lessons</p>
+                <div class="mb-3">
+                    <select class="form-select" id="grade-select">
+                        <option value="">Select Grade</option>
+                        <option value="1">Grade 1</option>
+                        <option value="2">Grade 2</option>
+                        <option value="3">Grade 3</option>
+                        <option value="4">Grade 4</option>
+                        <option value="5">Grade 5</option>
+                        <option value="6">Grade 6</option>
+                    </select>
+                </div>
+                <a href="{% url 'list_courses' %}" class="btn btn-primary">View Courses</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Achievements</h5>
+                <p class="card-text">Track your progress and earn badges</p>
+                <button class="btn btn-warning" onclick="alert('Achievements feature coming soon!')">View Achievements</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-user-edit fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Profile</h5>
+                <p class="card-text">Update your profile and preferences</p>
+                <button class="btn btn-success" onclick="alert('Profile editing feature coming soon!')">Edit Profile</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i>Performance Dashboard</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Visual representation of your reading progress</p>
+                <canvas id="performanceChart" width="400" height="200"></canvas>
+                <div class="mt-3 text-center">
+                    <small class="text-muted">Reading fluency, accuracy, and comprehension trends</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0"><i class="fas fa-microphone me-2"></i>Recent Reading Attempts</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for attempt in recent_attempts %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ attempt.material.title }}</h6>
+                                <small class="text-muted">{{ attempt.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <span class="badge bg-{{ attempt.get_reading_level_badge }}">{{ attempt.reading_level }}</span>
+                        </div>
+                        <div class="mt-2">
+                            <small>Accuracy: {{ attempt.accuracy_score|floatformat:1 }}% | Rate: {{ attempt.reading_rate }} WPM</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted">
+                        <i class="fas fa-microphone-slash fa-2x mb-2"></i>
+                        <p>No reading attempts yet</p>
+                        <a href="{% url 'list_materials' %}" class="btn btn-sm btn-primary">Start Reading</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0"><i class="fas fa-volume-up me-2"></i>Text-to-Speech Learning Tool</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Practice pronunciation and listening skills with our interactive text-to-speech feature designed for children.</p>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label for="tts-text" class="form-label fw-bold">
+                                <i class="fas fa-edit me-2"></i>Type or paste text to hear:
+                            </label>
+                            <textarea class="form-control form-control-lg" id="tts-text" rows="4" placeholder="Enter words, sentences, or stories in English or Tagalog..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="language-select" class="form-label fw-bold">
+                                <i class="fas fa-language me-2"></i>Choose Language:
+                            </label>
+                            <select class="form-select form-select-lg" id="language-select">
+                                <option value="en-US">🇺🇸 English (US)</option>
+                                <option value="tl-PH">🇵🇭 Tagalog (Philippines)</option>
+                            </select>
+                        </div>
+                        <div class="d-flex gap-2 mb-3">
+                            <button class="btn btn-success btn-lg" id="speak-btn">
+                                <i class="fas fa-play me-2"></i>Speak
+                            </button>
+                            <button class="btn btn-secondary btn-lg" id="stop-btn">
+                                <i class="fas fa-stop me-2"></i>Stop
+                            </button>
+                            <button class="btn btn-info btn-lg" id="repeat-btn">
+                                <i class="fas fa-redo me-2"></i>Repeat
+                            </button>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="rate-slider" class="form-label fw-bold">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Speed: <span id="rate-value">1.0</span>
+                                </label>
+                                <input type="range" class="form-range" id="rate-slider" min="0.5" max="2" step="0.1" value="1.0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="pitch-slider" class="form-label fw-bold">
+                                    <i class="fas fa-sliders-h me-2"></i>Pitch: <span id="pitch-value">1.0</span>
+                                </label>
+                                <input type="range" class="form-range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1.0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0"><i class="fas fa-lightbulb me-2"></i>Learning Samples</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="setSampleText('Hello! How are you today?', 'en-US')">
+                                        <i class="fas fa-hand-paper me-1"></i>Hello!
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="setSampleText('Kamusta ka ngayon?', 'tl-PH')">
+                                        <i class="fas fa-hand-paper me-1"></i>Kamusta?
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="setSampleText('My name is...', 'en-US')">
+                                        <i class="fas fa-user me-1"></i>My Name
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="setSampleText('Ang pangalan ko ay...', 'tl-PH')">
+                                        <i class="fas fa-user me-1"></i>Pangalan Ko
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="setSampleText('Thank you very much!', 'en-US')">
+                                        <i class="fas fa-heart me-1"></i>Thank You
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="setSampleText('Maraming salamat!', 'tl-PH')">
+                                        <i class="fas fa-heart me-1"></i>Salamat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0"><i class="fas fa-star me-2"></i>Learning Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>English Skills</span>
+                        <span>75%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: 75%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Tagalog Skills</span>
+                        <span>60%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 60%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Overall Progress</span>
+                        <span>68%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 68%"></div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h6>Next Milestone</h6>
+                    <p class="text-muted mb-0">Complete 5 more lessons to reach Level 3!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<div id="courses-section" class="mt-4" style="display: none;">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="card-title mb-0"><i class="fas fa-book me-2"></i>Courses for Grade <span id="selected-grade"></span></h4>
+        </div>
+        <div class="card-body">
+            <div class="row" id="subjects-list">
+                <!-- Subjects will be populated here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let lastUtterance = null;
+
+// Philippine Elementary School Subjects
+const subjects = [
+    'Filipino',
+    'English',
+    'Mathematics',
+    'Science',
+    'Araling Panlipunan',
+    'Edukasyon sa Pagpapakatao',
+    'MAPEH (Music, Arts, Physical Education, Health)'
+];
+
+function setSampleText(text, lang) {
+    document.getElementById('tts-text').value = text;
+    document.getElementById('language-select').value = lang;
+}
+
+function viewCourses() {
+    const gradeSelect = document.getElementById('grade-select');
+    const selectedGrade = gradeSelect.value;
+    const coursesSection = document.getElementById('courses-section');
+    const selectedGradeSpan = document.getElementById('selected-grade');
+    const subjectsList = document.getElementById('subjects-list');
+
+    if (!selectedGrade) {
+        alert('Please select a grade first.');
+        return;
+    }
+
+    // Show the courses section
+    coursesSection.style.display = 'block';
+    selectedGradeSpan.textContent = selectedGrade;
+
+    // Clear previous subjects
+    subjectsList.innerHTML = '';
+
+    // Populate subjects
+    subjects.forEach(subject => {
+        const subjectCard = document.createElement('div');
+        subjectCard.className = 'col-md-4 mb-3';
+        subjectCard.innerHTML = `
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-book-open fa-2x text-primary mb-2"></i>
+                    <h6 class="card-title">${subject}</h6>
+                    <button class="btn btn-sm btn-outline-primary" onclick="alert('${subject} lessons coming soon!')">View Lessons</button>
+                </div>
+            </div>
+        `;
+        subjectsList.appendChild(subjectCard);
+    });
+
+    // Scroll to courses section
+    coursesSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+function speakText() {
+    const text = document.getElementById('tts-text').value;
+    const lang = document.getElementById('language-select').value;
+    const rate = parseFloat(document.getElementById('rate-slider').value);
+    const pitch = parseFloat(document.getElementById('pitch-slider').value);
+
+    if ('speechSynthesis' in window) {
+        // Stop any ongoing speech
+        speechSynthesis.cancel();
+
+        if (text.trim() !== '') {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = rate;
+            utterance.pitch = pitch;
+
+            lastUtterance = utterance;
+            speechSynthesis.speak(utterance);
+        }
+    } else {
+        alert('Text-to-speech is not supported in this browser.');
+    }
+}
+
+document.getElementById('speak-btn').addEventListener('click', speakText);
+
+document.getElementById('stop-btn').addEventListener('click', function() {
+    if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+    }
+});
+
+document.getElementById('repeat-btn').addEventListener('click', function() {
+    if (lastUtterance) {
+        speechSynthesis.cancel();
+        speechSynthesis.speak(lastUtterance);
+    } else {
+        speakText();
+    }
+});
+
+// Update slider values
+document.getElementById('rate-slider').addEventListener('input', function() {
+    document.getElementById('rate-value').textContent = this.value;
+});
+
+document.getElementById('pitch-slider').addEventListener('input', function() {
+    document.getElementById('pitch-value').textContent = this.value;
+});
+
+// Performance Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+            datasets: [{
+                label: 'Reading Accuracy (%)',
+                data: [65, 70, 75, 80, 85],
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1
+            }, {
+                label: 'Reading Speed (WPM)',
+                data: [45, 50, 55, 60, 65],
+                borderColor: 'rgb(255, 99, 132)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Reading Progress Over Time'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

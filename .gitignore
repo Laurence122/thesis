@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+env/
+
+# Django database
+db.sqlite3
+*.log
+media/
+staticfiles/
+
+# Environment variables
+.env
+*.env
+
+# Machine Learning model files
+*.pkl
+*.h5
+*.pt
+*.onnx
+
+# Cache
+*.cache
+*.DS_Store

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Text-to-Speech{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white text-center mb-5">
+    <h1 class="display-4 fw-bold"><i class="fas fa-crown me-3"></i>Administrator Dashboard</h1>
+    <p class="lead">Manage your educational platform with powerful admin tools</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0"><i class="fas fa-tachometer-alt me-2"></i>System Overview</h4>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                            <h3 class="h4 mb-1">{{ total_users }}</h3>
+                            <p class="text-muted mb-0">Total Users</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-book fa-2x text-success mb-2"></i>
+                            <h3 class="h4 mb-1">{{ total_materials }}</h3>
+                            <p class="text-muted mb-0">Reading Materials</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-chart-line fa-2x text-warning mb-2"></i>
+                            <h3 class="h4 mb-1">{{ total_attempts }}</h3>
+                            <p class="text-muted mb-0">Reading Attempts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0"><i class="fas fa-cogs me-2"></i>Quick Actions</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'manage_users' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>Manage Users
+                    </a>
+                    <a href="{% url 'upload_material' %}" class="btn btn-outline-success">
+                        <i class="fas fa-plus-circle me-2"></i>Upload Material
+                    </a>
+                    <a href="{% url 'generate_report' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-chart-bar me-2"></i>View Reports
+                    </a>
+                    <a href="{% url 'list_reading_materials' %}" class="btn btn-outline-info">
+                        <i class="fas fa-book me-2"></i>Reading Materials
+                    </a>
+                    <a href="{% url 'list_courses' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-graduation-cap me-2"></i>Courses
+                    </a>
+                    <a href="{% url 'system_settings' %}" class="btn btn-outline-dark">
+                        <i class="fas fa-cog me-2"></i>System Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i>Progress Trends</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="card-title mb-0"><i class="fas fa-list me-2"></i>Recent Activities</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Material</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in recent_attempts %}
+                            <tr>
+                                <td>{{ attempt.user.username }}</td>
+                                <td>{{ attempt.material.title }}</td>
+                                <td>{{ attempt.score|floatformat:2 }}</td>
+                                <td>{{ attempt.start_time|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No recent attempts</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add any admin-specific JavaScript here
+</script>
+{% endblock %}
